@@ -25,8 +25,8 @@ int main(int argc, char *argv[]) {
     }
 
     int_fast16_t dial_position = 50;
-    int number_ended_on_zero = 0;
-    int intermediary_zeros = 0;
+    int count_ended_on_zero = 0;
+    int count_intermediary_zeros = 0;
     int line_number = 0;
     std::string line;
     while (getline(input_data, line)) {
@@ -44,11 +44,11 @@ int main(int argc, char *argv[]) {
             int_fast16_t clicks = process_line(line);
             if (clicks == 0) continue; // A rotation of 0/nothing
 
-            intermediary_zeros += zeros_in_rotation(dial_position, clicks);
+            count_intermediary_zeros += zeros_in_rotation(dial_position, clicks);
             dial_position = rotate_dial(dial_position, clicks);
             if (dial_position == 0) {
-                ++number_ended_on_zero;
-                --intermediary_zeros;
+                ++count_ended_on_zero;
+                --count_intermediary_zeros;
             }
         } catch (const std::exception& e) {
             std::cerr << "Error on line " << line_number << ": " << e.what()
@@ -57,19 +57,17 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (!input_data.eof()) {
+    if (input_data.bad() || !input_data.eof()) {
         std::cerr << "Error reading file" << std::endl;
     }
 
-    std::cout << "Part 1 - Number of Zeros: " << number_ended_on_zero << std::endl;
-    std::cout << "Part 2 - Number of Zeros: " << number_ended_on_zero + intermediary_zeros << std::endl;
+    std::cout << "Part 1 - Number of Zeros: " << count_ended_on_zero << std::endl;
+    std::cout << "Part 2 - Number of Zeros: " << count_ended_on_zero + count_intermediary_zeros << std::endl;
 
     return 0;
 }
 
 int zeros_in_rotation(int_fast16_t pos, int_fast16_t clicks) {
-    if (clicks == 0) return 0;
-
     const int p = static_cast<int>(pos);
     const int distance = std::abs(static_cast<int>(clicks));
 
